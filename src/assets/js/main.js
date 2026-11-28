@@ -157,7 +157,32 @@
     fetch(form.action, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) })
       .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
       .then(function () { form.reset(); show("ok", form.dataset.success); })
-      .catch(function () { show("err", form.dataset.error); })
+      .catch(function () {
+        var name = form.elements.name.value.trim();
+        var company = form.elements.company.value.trim();
+        var email = form.elements.email.value.trim();
+        var phone = form.elements.phone.value.trim();
+        var service = form.elements.service.value.trim();
+        var message = form.elements.message.value.trim();
+        var subject = "Peaker website enquiry — " + (company || name);
+        var body = [
+          "Name: " + name,
+          "Company: " + company,
+          "Email: " + email,
+          "Phone: " + phone,
+          "Service: " + service,
+          "",
+          message
+        ].join("\\n");
+        show("err", lang === "ar"
+          ? "المعاينة لا تستقبل الرسائل مباشرة. سيتم فتح رسالة بريد إلكتروني جاهزة لإرسال استفسارك."
+          : "The GitHub preview cannot receive form submissions directly. Your email app will open with the enquiry ready to send.");
+        if (form.dataset.fallbackEmail) {
+          window.location.href = "mailto:" + encodeURIComponent(form.dataset.fallbackEmail)
+            + "?subject=" + encodeURIComponent(subject)
+            + "&body=" + encodeURIComponent(body);
+        }
+      })
       .finally(function () { submit.disabled = false; submit.innerHTML = submitHTML; });
   });
 })();
