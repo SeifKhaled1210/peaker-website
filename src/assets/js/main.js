@@ -173,12 +173,12 @@
           "Service: " + service,
           "",
           message
-        ].join("\\n");
+        ].join("\n");
         show("err", lang === "ar"
           ? "المعاينة لا تستقبل الرسائل مباشرة. سيتم فتح رسالة بريد إلكتروني جاهزة لإرسال استفسارك."
           : "The GitHub preview cannot receive form submissions directly. Your email app will open with the enquiry ready to send.");
         if (form.dataset.fallbackEmail) {
-          window.location.href = "mailto:" + encodeURIComponent(form.dataset.fallbackEmail)
+          window.location.href = "mailto:" + form.dataset.fallbackEmail
             + "?subject=" + encodeURIComponent(subject)
             + "&body=" + encodeURIComponent(body);
         }
