@@ -7,7 +7,7 @@
     {% set f = c.contact_page.form %}
     <div class="form-card">
     <form class="form" id="lead-form" action="/api/lead" method="post" novalidate
-      data-sending="{{ f.sending }}" data-success="{{ f.success }}" data-error="{{ f.error }}" data-invalid="{{ f.invalid }}">
+      data-sending="{{ f.sending }}" data-success="{{ f.success }}" data-error="{{ f.error }}" data-invalid="{{ f.invalid }}" data-fallback-email="{{ s.email }}">
       <input type="hidden" name="lang" value="{{ c.lang }}">
       <div class="hp" aria-hidden="true"><label for="website">Website</label><input id="website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
       <div class="field"><label for="name">{{ f.name }}</label><input id="name" name="name" type="text" autocomplete="name" required maxlength="120"></div>
