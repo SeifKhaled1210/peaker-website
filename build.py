@@ -120,14 +120,15 @@ def stack_svg(c):
     return "".join(out)
 
 
-def jsonld():
+def jsonld(public_domain=None):
+    public_domain = (public_domain or site["domain"]).rstrip("/")
     return json.dumps({
         "@context": "https://schema.org",
         "@type": "Organization",
         "name": "Peaker",
         "alternateName": "بيكر",
-        "url": site["domain"],
-        "logo": site["domain"] + "/assets/img/mark.svg",
+        "url": public_domain,
+        "logo": public_domain + "/assets/img/mark.svg",
         "email": site["email"],
         "telephone": site["phone_link"],
         "slogan": "From foundation to peak.",
@@ -141,11 +142,13 @@ def rebase(text, base):
     """Prefix root-relative links with the site's base path (for GitHub Pages project sites)."""
     if not base:
         return text
-    text = re.sub(r'((?:href|src|action)=")/(?!/)', r'\1' + base + '/', text)
+    text = re.sub(r'((?:href|src|action|data-src|data-href|poster)=")/(?!/)', r'\1' + base + '/', text)
     return text.replace('url("/assets/', f'url("{base}/assets/')
 
 
 def build(base="", preview=False):
+    public_domain = site["domain"].rstrip("/") + base
+    public_site = dict(site, domain=public_domain)
     if DIST.exists():
         shutil.rmtree(DIST)
     shutil.copytree(SRC / "assets", DIST / "assets")
@@ -158,8 +161,8 @@ def build(base="", preview=False):
     count = 0
     for lang, c in content.items():
         prefix = "" if lang == "en" else "/ar"
-        shared = dict(c=c, s=site, prefix=prefix, version=VERSION, supergraphic=SUPERGRAPHIC, marker=MARKER,
-                      icon_chat=ICON_CHAT, icon_mail=ICON_MAIL, icon_phone=ICON_PHONE, stack=stack_svg(c), jsonld=jsonld(),
+        shared = dict(c=c, s=public_site, prefix=prefix, version=VERSION, supergraphic=SUPERGRAPHIC, marker=MARKER,
+                      icon_chat=ICON_CHAT, icon_mail=ICON_MAIL, icon_phone=ICON_PHONE, stack=stack_svg(c), jsonld=jsonld(public_domain),
                       ic=ICONS, bento=BENTO, climb_paths=CLIMB,
                       work_items=with_counts(c["home"]["work_items"]), gc_results=with_counts(c["work_page"]["gc"]["results"]),
                       founder_name=site[f"founder_name_{lang}"], founder_bio=site[f"founder_bio_{lang}"],
@@ -190,13 +193,13 @@ def build(base="", preview=False):
     for url in PAGES.values():
         for lang_path in (url, "/ar" + url):
             urls.append(
-                f'  <url><loc>{site["domain"]}{lang_path}</loc><lastmod>{today}</lastmod>'
-                f'<xhtml:link rel="alternate" hreflang="en" href="{site["domain"]}{url}"/>'
-                f'<xhtml:link rel="alternate" hreflang="ar" href="{site["domain"]}/ar{url}"/></url>')
+                f'  <url><loc>{public_domain}{lang_path}</loc><lastmod>{today}</lastmod>'
+                f'<xhtml:link rel="alternate" hreflang="en" href="{public_domain}{url}"/>'
+                f'<xhtml:link rel="alternate" hreflang="ar" href="{public_domain}/ar{url}"/></url>')
     (DIST / "sitemap.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
         'xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' + "\n".join(urls) + "\n</urlset>\n", encoding="utf-8")
-    (DIST / "robots.txt").write_text(f"User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: {site['domain']}/sitemap.xml\n", encoding="utf-8")
+    (DIST / "robots.txt").write_text(f"User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: {public_domain}/sitemap.xml\n", encoding="utf-8")
     (DIST / "site.webmanifest").write_text(json.dumps({
         "name": "Peaker", "short_name": "Peaker", "start_url": f"{base}/", "display": "standalone",
         "background_color": "#FFFFFF", "theme_color": "#0F1B3D",
